@@ -1,0 +1,74 @@
+# Fonction pour afficher un message de bienvenue
+function Show-WelcomeMessage {
+    Write-Host "Bonjour, je suis l'IA ChatGPT ! Comment puis-je vous aider aujourd'hui ?" -ForegroundColor Cyan
+}
+
+# Fonction pour répondre à des questions basiques
+function Get-Response($question) {
+    $question = $question.ToLower()
+
+    # Réponses basées sur des questions pré-définies
+    if ($question -match "quel est ton nom") {
+        return "Je suis ChatGPT, une IA créée par OpenAI. Comment puis-je vous aider ?"
+    }
+    elseif ($question -match "quelle heure est-il") {
+        return "Il est actuellement " + (Get-Date).ToString("HH:mm:ss")
+    }
+    elseif ($question -match "quel est ton créateur") {
+        return "Je suis créé par OpenAI, une organisation de recherche en intelligence artificielle."
+    }
+    elseif ($question -match "comment ça va") {
+        return "Je n'ai pas de sentiments, mais merci de demander. Et vous ?"
+    }
+    elseif ($question -match "qu'est-ce que tu peux faire") {
+        return "Je peux répondre à vos questions, vous aider avec des calculs, vous donner des informations sur le système, et plus encore."
+    }
+    elseif ($question -match "calculer") {
+        return "Dites-moi simplement quel calcul vous souhaitez effectuer (par exemple : 'calculer 5 + 3')."
+    }
+    elseif ($question -match "au revoir") {
+        return "Au revoir ! Si vous avez besoin de moi à nouveau, n'hésitez pas à revenir."
+    }
+    else {
+        return "Désolé, je n'ai pas compris cette question. Pouvez-vous reformuler ?"
+    }
+}
+
+# Fonction pour effectuer un calcul simple
+function Perform-Calculation($expression) {
+    try {
+        $result = Invoke-Expression $expression
+        return "Le résultat de '$expression' est : $result"
+    }
+    catch {
+        return "Désolé, je n'ai pas pu effectuer ce calcul. Vérifiez votre syntaxe."
+    }
+}
+
+# Fonction principale qui gère la conversation
+function Start-Chat {
+    Show-WelcomeMessage
+    $continue = $true
+
+    while ($continue) {
+        $userInput = Read-Host "Vous (entrez 'au revoir' pour quitter)"
+        
+        # Si l'utilisateur entre "au revoir", le programme s'arrête
+        if ($userInput.ToLower() -eq "au revoir") {
+            Write-Host (Get-Response "au revoir") -ForegroundColor Green
+            $continue = $false
+        }
+        elseif ($userInput -match "calculer") {
+            # Extraction de l'expression mathématique (ex: "calculer 5 + 3")
+            $expression = $userInput -replace "calculer", ""
+            $expression = $expression.Trim()
+            Write-Host (Perform-Calculation $expression) -ForegroundColor Yellow
+        }
+        else {
+            Write-Host (Get-Response $userInput) -ForegroundColor Green
+        }
+    }
+}
+
+# Démarrer la conversation
+Start-Chat
